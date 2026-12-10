@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<wsdl:definitions xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/"
+                  xmlns:sch="http://smarthealthcare.tn/dossier"
+                  xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+                  xmlns:tns="http://smarthealthcare.tn/dossier"
+                  targetNamespace="http://smarthealthcare.tn/dossier">
+    <wsdl:types>
+        <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+                   targetNamespace="http://smarthealthcare.tn/dossier"
+                   elementFormDefault="qualified">
+
+            <xs:simpleType name="CodeActe">
+                <xs:restriction base="xs:string">
+                    <xs:enumeration value="C"/>
+                    <xs:enumeration value="CS"/>
+                    <xs:enumeration value="K"/>
+                    <xs:enumeration value="B"/>
+                    <xs:enumeration value="U"/>
+                </xs:restriction>
+            </xs:simpleType>
+
+            <xs:complexType name="PatientInfo">
+                <xs:sequence>
+                    <xs:element name="patientId" type="xs:long"/>
+                    <xs:element name="identifiantCnam" type="xs:string"/>
+                    <xs:element name="nom" type="xs:string"/>
+                    <xs:element name="prenom" type="xs:string"/>
+                    <xs:element name="serviceHospitalier" type="xs:string"/>
+                </xs:sequence>
+            </xs:complexType>
+
+            <xs:element name="verifierDroitsCNAMRequest">
+                <xs:complexType>
+                    <xs:sequence>
+                        <xs:element name="identifiantCnam" type="xs:string"/>
+                        <xs:element name="codeActe" type="tns:CodeActe"/>
+                    </xs:sequence>
+                </xs:complexType>
+            </xs:element>
+            <xs:element name="verifierDroitsCNAMResponse">
+                <xs:complexType>
+                    <xs:sequence>
+                        <xs:element name="droitsOuverts" type="xs:boolean"/>
+                        <xs:element name="tauxRemboursement" type="xs:int"/>
+                        <xs:element name="message" type="xs:string"/>
+                    </xs:sequence>
+                </xs:complexType>
+            </xs:element>
+
+            <xs:element name="emettreFeuilleDeSoinsRequest">
+                <xs:complexType>
+                    <xs:sequence>
+                        <xs:element name="patientId" type="xs:long"/>
+                        <xs:element name="codeActe" type="tns:CodeActe"/>
+                        <xs:element name="medecin" type="xs:string"/>
+                    </xs:sequence>
+                </xs:complexType>
+            </xs:element>
+            <xs:element name="emettreFeuilleDeSoinsResponse">
+                <xs:complexType>
+                    <xs:sequence>
+                        <xs:element name="numeroFeuille" type="xs:string"/>
+                        <xs:element name="montantTotal" type="xs:double"/>
+                        <xs:element name="partAssurance" type="xs:double"/>
+                    </xs:sequence>
+                </xs:complexType>
+            </xs:element>
+
+            <xs:element name="consulterHistoriqueRequest">
+                <xs:complexType>
+                    <xs:sequence>
+                        <xs:element name="patientId" type="xs:long"/>
+                    </xs:sequence>
+                </xs:complexType>
+            </xs:element>
+            <xs:complexType name="Acte">
+                <xs:sequence>
+                    <xs:element name="codeActe" type="tns:CodeActe"/>
+                    <xs:element name="date" type="xs:date"/>
+                </xs:sequence>
+            </xs:complexType>
+            <xs:element name="consulterHistoriqueResponse">
+                <xs:complexType>
+                    <xs:sequence>
+                        <xs:element name="actes" type="tns:Acte" minOccurs="0" maxOccurs="unbounded"/>
+                    </xs:sequence>
+                </xs:complexType>
+            </xs:element>
+
+            <xs:element name="comparerGarantiesRequest">
+                <xs:complexType>
+                    <xs:sequence>
+                        <xs:element name="patientId" type="xs:long"/>
+                        <xs:element name="codeActe1" type="tns:CodeActe"/>
+                        <xs:element name="codeActe2" type="tns:CodeActe"/>
+                    </xs:sequence>
+                </xs:complexType>
+            </xs:element>
+            <xs:element name="comparerGarantiesResponse">
+                <xs:complexType>
+                    <xs:sequence>
+                        <xs:element name="taux1" type="xs:int"/>
+                        <xs:element name="taux2" type="xs:int"/>
+                        <xs:element name="difference" type="xs:int"/>
+                    </xs:sequence>
+                </xs:complexType>
+            </xs:element>
+
+            <xs:element name="getDossierPatientRequest">
+                <xs:complexType>
+                    <xs:sequence>
+                        <xs:element name="patientId" type="xs:long"/>
+                    </xs:sequence>
+                </xs:complexType>
+            </xs:element>
+            <xs:element name="getDossierPatientResponse">
+                <xs:complexType>
+                    <xs:sequence>
+                        <xs:element name="patient" type="tns:PatientInfo"/>
+                        <xs:element name="couverture" type="xs:string"/>
+                    </xs:sequence>
+                </xs:complexType>
+            </xs:element>
+        </xs:schema>
+    </wsdl:types>
+
+    <wsdl:message name="verifierDroitsCNAMRequest">
+        <wsdl:part element="tns:verifierDroitsCNAMRequest" name="verifierDroitsCNAMRequest"/>
+    </wsdl:message>
+    <wsdl:message name="verifierDroitsCNAMResponse">
+        <wsdl:part element="tns:verifierDroitsCNAMResponse" name="verifierDroitsCNAMResponse"/>
+    </wsdl:message>
+    <wsdl:message name="emettreFeuilleDeSoinsRequest">
+        <wsdl:part element="tns:emettreFeuilleDeSoinsRequest" name="emettreFeuilleDeSoinsRequest"/>
+    </wsdl:message>
+    <wsdl:message name="emettreFeuilleDeSoinsResponse">
+        <wsdl:part element="tns:emettreFeuilleDeSoinsResponse" name="emettreFeuilleDeSoinsResponse"/>
+    </wsdl:message>
+    <wsdl:message name="consulterHistoriqueRequest">
+        <wsdl:part element="tns:consulterHistoriqueRequest" name="consulterHistoriqueRequest"/>
+    </wsdl:message>
+    <wsdl:message name="consulterHistoriqueResponse">
+        <wsdl:part element="tns:consulterHistoriqueResponse" name="consulterHistoriqueResponse"/>
+    </wsdl:message>
+    <wsdl:message name="comparerGarantiesRequest">
+        <wsdl:part element="tns:comparerGarantiesRequest" name="comparerGarantiesRequest"/>
+    </wsdl:message>
+    <wsdl:message name="comparerGarantiesResponse">
+        <wsdl:part element="tns:comparerGarantiesResponse" name="comparerGarantiesResponse"/>
+    </wsdl:message>
+    <wsdl:message name="getDossierPatientRequest">
+        <wsdl:part element="tns:getDossierPatientRequest" name="getDossierPatientRequest"/>
+    </wsdl:message>
+    <wsdl:message name="getDossierPatientResponse">
+        <wsdl:part element="tns:getDossierPatientResponse" name="getDossierPatientResponse"/>
+    </wsdl:message>
+
+    <wsdl:portType name="DossierPatientPort">
+        <wsdl:operation name="verifierDroitsCNAM">
+            <wsdl:input message="tns:verifierDroitsCNAMRequest" name="verifierDroitsCNAMRequest"/>
+            <wsdl:output message="tns:verifierDroitsCNAMResponse" name="verifierDroitsCNAMResponse"/>
+        </wsdl:operation>
+        <wsdl:operation name="emettreFeuilleDeSoins">
+            <wsdl:input message="tns:emettreFeuilleDeSoinsRequest" name="emettreFeuilleDeSoinsRequest"/>
+            <wsdl:output message="tns:emettreFeuilleDeSoinsResponse" name="emettreFeuilleDeSoinsResponse"/>
+        </wsdl:operation>
+        <wsdl:operation name="consulterHistorique">
+            <wsdl:input message="tns:consulterHistoriqueRequest" name="consulterHistoriqueRequest"/>
+            <wsdl:output message="tns:consulterHistoriqueResponse" name="consulterHistoriqueResponse"/>
+        </wsdl:operation>
+        <wsdl:operation name="comparerGaranties">
+            <wsdl:input message="tns:comparerGarantiesRequest" name="comparerGarantiesRequest"/>
+            <wsdl:output message="tns:comparerGarantiesResponse" name="comparerGarantiesResponse"/>
+        </wsdl:operation>
+        <wsdl:operation name="getDossierPatient">
+            <wsdl:input message="tns:getDossierPatientRequest" name="getDossierPatientRequest"/>
+            <wsdl:output message="tns:getDossierPatientResponse" name="getDossierPatientResponse"/>
+        </wsdl:operation>
+    </wsdl:portType>
+
+    <wsdl:binding name="DossierPatientPortSoap11" type="tns:DossierPatientPort">
+        <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+        <wsdl:operation name="verifierDroitsCNAM">
+            <soap:operation soapAction=""/>
+            <wsdl:input name="verifierDroitsCNAMRequest"><soap:body use="literal"/></wsdl:input>
+            <wsdl:output name="verifierDroitsCNAMResponse"><soap:body use="literal"/></wsdl:output>
+        </wsdl:operation>
+        <wsdl:operation name="emettreFeuilleDeSoins">
+            <soap:operation soapAction=""/>
+            <wsdl:input name="emettreFeuilleDeSoinsRequest"><soap:body use="literal"/></wsdl:input>
+            <wsdl:output name="emettreFeuilleDeSoinsResponse"><soap:body use="literal"/></wsdl:output>
+        </wsdl:operation>
+        <wsdl:operation name="consulterHistorique">
+            <soap:operation soapAction=""/>
+            <wsdl:input name="consulterHistoriqueRequest"><soap:body use="literal"/></wsdl:input>
+            <wsdl:output name="consulterHistoriqueResponse"><soap:body use="literal"/></wsdl:output>
+        </wsdl:operation>
+        <wsdl:operation name="comparerGaranties">
+            <soap:operation soapAction=""/>
+            <wsdl:input name="comparerGarantiesRequest"><soap:body use="literal"/></wsdl:input>
+            <wsdl:output name="comparerGarantiesResponse"><soap:body use="literal"/></wsdl:output>
+        </wsdl:operation>
+        <wsdl:operation name="getDossierPatient">
+            <soap:operation soapAction=""/>
+            <wsdl:input name="getDossierPatientRequest"><soap:body use="literal"/></wsdl:input>
+            <wsdl:output name="getDossierPatientResponse"><soap:body use="literal"/></wsdl:output>
+        </wsdl:operation>
+    </wsdl:binding>
+
+    <wsdl:service name="DossierPatientPortService">
+        <wsdl:port binding="tns:DossierPatientPortSoap11" name="DossierPatientPortSoap11">
+            <soap:address location="http://localhost:8081/ws"/>
+        </wsdl:port>
+    </wsdl:service>
+</wsdl:definitions>

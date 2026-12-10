@@ -1,0 +1,52 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      server:
+        webflux:
+          # Évite les en-têtes CORS en double si un service en aval renvoie aussi Access-Control-Allow-Origin
+          default-filters:
+            - DedupeResponseHeader=Access-Control-Allow-Credentials Access-Control-Allow-Origin, RETAIN_FIRST
+          globalcors:
+            cors-configurations:
+              '[/**]':
+                allowedOrigins: "*"
+                allowedMethods: "*"
+                allowedHeaders: "*"
+          routes:
+            # 1. Portail patient REST (RestServiceController est mappé sous /api)
+            - id: rest-service
+              uri: ${REST_URL:http://localhost:8082}
+              predicates:
+                - Path=/api/rest/**
+              filters:
+                - StripPrefix=2
+                - PrefixPath=/api
+
+            # 2. Dossier patient et assurance CNAM SOAP
+            - id: soap-service
+              uri: ${SOAP_URL_BASE:http://localhost:8081}
+              predicates:
+                - Path=/api/soap/**
+              filters:
+                - RewritePath=/api/soap/?(?<segment>.*), /ws/${segment}
+
+            # 3. Tableau de bord médical GraphQL
+            - id: graphql-service
+              uri: ${GRAPHQL_URL_BASE:http://localhost:8083}
+              predicates:
+                - Path=/api/graphql/**
+              filters:
+                - RewritePath=/api/graphql(?<segment>.*), /graphql${segment}
+
+            # 4. Orchestrateur de workflow
+            - id: orchestrator
+              uri: ${ORCHESTRATOR_URL:http://localhost:8085}
+              predicates:
+                - Path=/api/orchestrator/**
+              filters:
+                - StripPrefix=2

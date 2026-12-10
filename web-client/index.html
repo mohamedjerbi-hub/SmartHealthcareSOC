@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Healthcare — Portail Médical & Télémétrie</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">SH</span>
+      <div>
+        <h1>Smart Healthcare</h1>
+        <p class="subtitle">Plateforme SOC — Gateway <code id="gateway-label"></code></p>
+      </div>
+    </div>
+    <nav class="nav-tabs" aria-label="Navigation principale">
+      <button class="tab-btn active" data-view="accueil">Accueil</button>
+      <button class="tab-btn" data-view="medecin">Médecin</button>
+      <button class="tab-btn" data-view="patient">Patient</button>
+      <button class="tab-btn" data-view="assurance">Assurance</button>
+      <button class="tab-btn" data-view="workflow">Workflow</button>
+      <button class="tab-btn" data-view="contrats">Contrats</button>
+    </nav>
+  </header>
+
+  <!-- Bannière rouge déclenchée à chaque nouvelle alerte détectée -->
+  <div id="live-alert-banner" class="alert-banner hidden" role="alert">
+    <div class="alert-banner-content">
+      <strong id="banner-title">ALERTE CRITIQUE DÉTECTÉE</strong>
+      <span id="banner-message"></span>
+    </div>
+    <button id="banner-close" class="btn-icon" title="Fermer">✕</button>
+  </div>
+
+  <div class="layout">
+    <main class="main-content">
+      <!-- ==================== PAGE ACCUEIL / ARCHITECTURE ==================== -->
+      <section id="view-accueil" class="view active">
+        <div class="section-header">
+          <h2>Accueil &amp; Architecture <span class="proto-badge proto-orch">Multi-Protocoles</span></h2>
+          <button id="btn-refresh-status" class="btn btn-secondary">Vérifier les services</button>
+        </div>
+
+        <div class="card">
+          <h3>État des services en direct <span class="poll-indicator">(actualisation toutes les 10 s via la Gateway)</span></h3>
+          <div id="services-status-grid" class="status-grid">
+            <div class="status-pill status-wait">REST — Vérification...</div>
+            <div class="status-pill status-wait">SOAP — Vérification...</div>
+            <div class="status-pill status-wait">GraphQL — Vérification...</div>
+            <div class="status-pill status-wait">Orchestrateur — Vérification...</div>
+            <div class="status-pill status-wait">gRPC — Déduit de l'orchestrateur...</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Architecture de la plateforme Smart Healthcare</h3>
+          <div class="arch-svg-wrap">
+            <svg viewBox="0 0 920 390" class="arch-svg" role="img" aria-label="Schéma d'architecture Smart Healthcare">
+              <defs>
+                <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569" />
+                </marker>
+              </defs>
+
+              <!-- Web Client -->
+              <rect x="20" y="150" width="150" height="72" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2" />
+              <text x="95" y="182" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">Client Web</text>
+              <text x="95" y="202" text-anchor="middle" font-size="11" fill="#475569">HTML/JS (:3000)</text>
+
+              <!-- API Gateway -->
+              <rect x="245" y="142" width="175" height="88" rx="10" fill="#0f172a" stroke="#3b82f6" stroke-width="2" />
+              <text x="332" y="177" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">API Gateway</text>
+              <text x="332" y="197" text-anchor="middle" font-size="11" fill="#cbd5e1">Spring Cloud (:8888)</text>
+              <text x="332" y="214" text-anchor="middle" font-size="10" fill="#93c5fd">CORS + Routage unique</text>
+
+              <!-- Flèche Web -> GW -->
+              <line x1="170" y1="186" x2="243" y2="186" stroke="#475569" stroke-width="2" marker-end="url(#arrow)" />
+              <text x="206" y="176" text-anchor="middle" font-size="10" font-weight="700" fill="#1d4ed8">HTTP</text>
+
+              <!-- 4 Services principaux -->
+              <rect x="520" y="20" width="175" height="58" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2" />
+              <text x="607" y="45" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">soap-service (:8081)</text>
+              <text x="607" y="63" text-anchor="middle" font-size="10" fill="#78350f">CNAM &amp; Dossier XML</text>
+
+              <rect x="520" y="96" width="175" height="58" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2" />
+              <text x="607" y="121" text-anchor="middle" font-size="12" font-weight="700" fill="#14532d">rest-service (:8082)</text>
+              <text x="607" y="139" text-anchor="middle" font-size="10" fill="#166534">RDV, Ordonnances, Profil</text>
+
+              <rect x="520" y="172" width="175" height="58" rx="8" fill="#f3e8ff" stroke="#9333ea" stroke-width="2" />
+              <text x="607" y="197" text-anchor="middle" font-size="12" font-weight="700" fill="#581c87">graphql-service (:8083)</text>
+              <text x="607" y="215" text-anchor="middle" font-size="10" fill="#6b21a8">Dashboard &amp; Fiches</text>
+
+              <rect x="520" y="248" width="175" height="58" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="2" />
+              <text x="607" y="273" text-anchor="middle" font-size="12" font-weight="700" fill="#0c4a6e">orchestrator (:8085)</text>
+              <text x="607" y="291" text-anchor="middle" font-size="10" fill="#075985">Workflow &amp; Journal</text>
+
+              <!-- Flèches GW -> Services -->
+              <line x1="420" y1="160" x2="518" y2="49" stroke="#d97706" stroke-width="1.8" marker-end="url(#arrow)" />
+              <text x="462" y="95" text-anchor="middle" font-size="10" font-weight="700" fill="#b45309">SOAP</text>
+
+              <line x1="420" y1="175" x2="518" y2="125" stroke="#16a34a" stroke-width="1.8" marker-end="url(#arrow)" />
+              <text x="468" y="143" text-anchor="middle" font-size="10" font-weight="700" fill="#15803d">REST</text>
+
+              <line x1="420" y1="194" x2="518" y2="201" stroke="#9333ea" stroke-width="1.8" marker-end="url(#arrow)" />
+              <text x="468" y="191" text-anchor="middle" font-size="10" font-weight="700" fill="#7e22ce">GraphQL</text>
+
+              <line x1="420" y1="210" x2="518" y2="275" stroke="#0284c7" stroke-width="1.8" marker-end="url(#arrow)" />
+              <text x="460" y="255" text-anchor="middle" font-size="10" font-weight="700" fill="#0369a1">REST</text>
+
+              <!-- gRPC + Simulateur -->
+              <rect x="745" y="248" width="155" height="58" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="2" />
+              <text x="822" y="273" text-anchor="middle" font-size="12" font-weight="700" fill="#7f1d1d">grpc-service (:9090)</text>
+              <text x="822" y="291" text-anchor="middle" font-size="10" fill="#991b1b">Télémétrie &amp; Alertes</text>
+
+              <rect x="745" y="326" width="155" height="50" rx="8" fill="#f1f5f9" stroke="#64748b" stroke-width="1.8" />
+              <text x="822" y="348" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">sensor-simulator</text>
+              <text x="822" y="364" text-anchor="middle" font-size="10" fill="#475569">Capteurs Java (1 Hz)</text>
+
+              <!-- Flèches Orchestrateur <-> gRPC & Simulateur -> gRPC -->
+              <line x1="695" y1="277" x2="743" y2="277" stroke="#dc2626" stroke-width="1.8" marker-end="url(#arrow)" />
+              <text x="720" y="268" text-anchor="middle" font-size="9" font-weight="700" fill="#b91c1c">gRPC</text>
+
+              <line x1="822" y1="326" x2="822" y2="308" stroke="#dc2626" stroke-width="1.8" marker-end="url(#arrow)" />
+              <text x="860" y="320" text-anchor="middle" font-size="9" font-weight="700" fill="#b91c1c">gRPC stream</text>
+
+              <!-- Flèches Orchestrateur -> SOAP / REST / GraphQL -->
+              <path d="M 607 248 L 607 232" stroke="#0284c7" stroke-width="1.5" marker-end="url(#arrow)" />
+              <path d="M 695 262 C 725 230, 725 140, 697 125" fill="none" stroke="#0284c7" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#arrow)" />
+              <path d="M 695 254 C 735 200, 735 70, 697 49" fill="none" stroke="#0284c7" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#arrow)" />
+              <text x="728" y="160" text-anchor="middle" font-size="9" font-weight="700" fill="#0369a1">Orchestration</text>
+            </svg>
+          </div>
+          <p class="muted" style="margin-bottom:0;">
+            Le client web communique exclusivement avec l’API Gateway (<code>http://localhost:8888</code>). Chaque espace métier illustre un style d’intégration SOC différent : <strong>SOAP</strong> (Assurance CNAM), <strong>REST</strong> (Portail Patient), <strong>GraphQL</strong> (Dashboard Médecin) et <strong>gRPC Streaming</strong> (Télémétrie temps réel orchestrée).
+          </p>
+        </div>
+      </section>
+
+      <!-- ==================== ESPACE MÉDECIN (GraphQL) ==================== -->
+      <section id="view-medecin" class="view">
+        <div class="section-header">
+          <h2>Espace Médecin <span class="proto-badge proto-graphql">GraphQL</span></h2>
+          <button id="btn-refresh-medecin" class="btn btn-secondary">Actualiser</button>
+        </div>
+
+        <div class="card">
+          <h3>Tableau des patients</h3>
+          <form id="form-filtres-medecin" class="filters-row">
+            <label>
+              Service hospitalier
+              <select id="filter-service">
+                <option value="">Tous</option>
+                <option value="Cardiologie">Cardiologie</option>
+                <option value="Endocrinologie">Endocrinologie</option>
+                <option value="Pneumologie">Pneumologie</option>
+                <option value="Chirurgie">Chirurgie</option>
+              </select>
+            </label>
+            <label>
+              Pathologie
+              <input type="text" id="filter-pathologie" placeholder="Ex : Diabète, Cardiopathie..." />
+            </label>
+            <label>
+              Niveau de risque
+              <select id="filter-risque">
+                <option value="">Tous</option>
+                <option value="ELEVE">ELEVE</option>
+                <option value="MOYEN">MOYEN</option>
+                <option value="FAIBLE">FAIBLE</option>
+              </select>
+            </label>
+            <div class="filter-actions">
+              <button type="submit" class="btn btn-primary">Filtrer</button>
+              <button type="button" id="btn-reset-filtres" class="btn btn-secondary">Réinitialiser</button>
+            </div>
+          </form>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>CNAM</th>
+                  <th>Patient</th>
+                  <th>Service</th>
+                  <th>Pathologie</th>
+                  <th>Risque</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="medecin-patients-tbody">
+                <tr><td colspan="7" class="muted">Chargement...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="medecin-patient-detail" class="card hidden">
+          <div class="section-header">
+            <h3 id="detail-patient-title">Fiche patient</h3>
+            <button id="btn-close-detail" class="btn btn-secondary btn-sm">Fermer</button>
+          </div>
+          <div id="detail-patient-body" class="detail-grid"></div>
+        </div>
+
+        <div class="card">
+          <h3>Fiches d'intervention enregistrées</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Patient</th>
+                  <th>Alerte</th>
+                  <th>CNAM</th>
+                  <th>RDV Urgence</th>
+                  <th>Statut</th>
+                  <th>Horodatage</th>
+                </tr>
+              </thead>
+              <tbody id="medecin-interventions-tbody">
+                <tr><td colspan="7" class="muted">Chargement...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Explorateur GraphQL -->
+        <div class="card">
+          <div class="section-header">
+            <h3>Explorateur GraphQL <span class="proto-badge proto-graphql">GraphQL</span></h3>
+            <button id="btn-goto-graphql-contract" class="btn btn-secondary btn-sm">Voir schema.graphqls (Contrats)</button>
+          </div>
+
+          <div class="preset-buttons">
+            <button type="button" class="btn btn-secondary btn-sm gql-preset" data-preset="dossier">1. Fiche complète patient (1 requête)</button>
+            <button type="button" class="btn btn-secondary btn-sm gql-preset" data-preset="risque">2. Patients par niveau de risque</button>
+            <button type="button" class="btn btn-secondary btn-sm gql-preset" data-preset="service">3. Patients par service hospitalier</button>
+            <button type="button" class="btn btn-secondary btn-sm gql-preset" data-preset="interventions">4. Fiches d'intervention</button>
+          </div>
+
+          <div class="two-col" style="margin-top:0.75rem;">
+            <div>
+              <label for="gql-query-input">Requête GraphQL (modifiable) :</label>
+              <textarea id="gql-query-input" class="code-textarea" rows="13"></textarea>
+              <div class="form-actions" style="margin-top:0.55rem;">
+                <button type="button" id="btn-run-gql-explorer" class="btn btn-primary">Exécuter</button>
+              </div>
+            </div>
+            <div>
+              <div class="metrics-bar">
+                <span class="metric-chip">Requêtes : <strong id="gql-metric-count">—</strong></span>
+                <span class="metric-chip">Taille : <strong id="gql-metric-size">—</strong></span>
+                <span class="metric-chip">Durée : <strong id="gql-metric-time">—</strong></span>
+                <span class="metric-highlight">Équivalent REST : 4 appels</span>
+              </div>
+              <div id="gql-errors-box" class="error-box hidden"></div>
+              <pre id="gql-explorer-result" class="code-box">Cliquez sur « Exécuter » pour tester la requête GraphQL.</pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== ESPACE PATIENT (REST) ==================== -->
+      <section id="view-patient" class="view">
+        <div class="section-header">
+          <h2>Espace Patient <span class="proto-badge proto-rest">REST</span></h2>
+          <div class="inline-control">
+            <label for="patient-select">Patient actif :</label>
+            <select id="patient-select"></select>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <!-- Profil patient -->
+          <div class="card">
+            <h3>Mon profil <span class="proto-badge proto-rest">REST</span></h3>
+            <form id="form-profil-patient" class="form-grid">
+              <label>Nom <input type="text" id="prof-nom" required /></label>
+              <label>Prénom <input type="text" id="prof-prenom" required /></label>
+              <label>Identifiant CNAM <input type="text" id="prof-cnam" readonly /></label>
+              <label>Date de naissance <input type="date" id="prof-dob" /></label>
+              <label>Téléphone <input type="text" id="prof-tel" /></label>
+              <label>Email <input type="email" id="prof-email" /></label>
+              <label class="full-span">Adresse <input type="text" id="prof-adresse" /></label>
+              <div class="full-span form-actions">
+                <button type="submit" class="btn btn-primary">Enregistrer le profil</button>
+                <span id="profil-feedback" class="feedback"></span>
+              </div>
+            </form>
+          </div>
+
+          <!-- Créneaux libres & Ordonnances -->
+          <div class="stack">
+            <div class="card">
+              <h3>Créneaux libres (30 min) <span class="proto-badge proto-rest">REST</span></h3>
+              <form id="form-creneaux" class="filters-row">
+                <label>Date <input type="date" id="creneau-date" required /></label>
+                <label>Médecin (optionnel) <input type="text" id="creneau-medecin" placeholder="Dr. Smith" /></label>
+                <div class="filter-actions">
+                  <button type="submit" class="btn btn-secondary">Vérifier</button>
+                </div>
+              </form>
+              <div id="creneaux-list" class="slots-wrap muted">Choisissez une date pour voir les créneaux.</div>
+            </div>
+
+            <div class="card">
+              <h3>Ordonnances du patient <span class="proto-badge proto-rest">REST</span></h3>
+              <div id="ordonnances-list" class="muted">Chargement...</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Rendez-vous CRUD -->
+        <div class="card">
+          <div class="section-header">
+            <h3>Rendez-vous <span class="proto-badge proto-rest">REST</span></h3>
+            <button id="btn-new-rdv" class="btn btn-primary btn-sm">+ Nouveau rendez-vous</button>
+          </div>
+
+          <form id="form-rdv" class="form-grid hidden">
+            <input type="hidden" id="rdv-id" />
+            <label>Médecin <input type="text" id="rdv-medecin" placeholder="Dr. Smith" required /></label>
+            <label>Date et heure <input type="datetime-local" id="rdv-dateheure" required /></label>
+            <label>Motif <input type="text" id="rdv-motif" placeholder="Consultation de suivi" required /></label>
+            <label>Statut
+              <select id="rdv-statut">
+                <option value="PLANIFIE">PLANIFIE</option>
+                <option value="URGENCE">URGENCE</option>
+                <option value="TERMINE">TERMINE</option>
+                <option value="ANNULE">ANNULE</option>
+              </select>
+            </label>
+            <div class="full-span form-actions">
+              <button type="submit" class="btn btn-primary">Enregistrer RDV</button>
+              <button type="button" id="btn-cancel-rdv" class="btn btn-secondary">Annuler</button>
+              <span id="rdv-feedback" class="feedback"></span>
+            </div>
+          </form>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Patient</th>
+                  <th>Médecin</th>
+                  <th>Date / Heure</th>
+                  <th>Motif</th>
+                  <th>Statut</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="patient-rdv-tbody">
+                <tr><td colspan="7" class="muted">Chargement...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== ESPACE ASSURANCE (SOAP) ==================== -->
+      <section id="view-assurance" class="view">
+        <div class="section-header">
+          <h2>Espace Assurance CNAM <span class="proto-badge proto-soap">SOAP</span></h2>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <h3>Vérification des droits CNAM</h3>
+            <form id="form-soap-droits" class="form-grid">
+              <label>
+                Identifiant CNAM
+                <input type="text" id="soap-cnam" value="CNAM-0001" placeholder="CNAM-0001" required />
+              </label>
+              <label>
+                Code acte
+                <select id="soap-code-acte">
+                  <option value="C">C — Consultation généraliste (80%)</option>
+                  <option value="CS">CS — Consultation spécialiste (80%)</option>
+                  <option value="K">K — Acte chirurgical (80%)</option>
+                  <option value="B">B — Biologie (50%)</option>
+                  <option value="U">U — Urgence (80%)</option>
+                </select>
+              </label>
+              <div class="full-span form-actions">
+                <button type="submit" class="btn btn-primary">Vérifier les droits (SOAP)</button>
+              </div>
+            </form>
+
+            <div id="soap-droits-result" class="result-box muted">
+              Soumettez le formulaire pour interroger le service SOAP via <code>/api/soap</code>.
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Échanges XML SOAP</h3>
+            <details class="xml-details">
+              <summary>Enveloppe SOAP envoyée (requête XML)</summary>
+              <pre id="soap-xml-req" class="code-box">Aucune requête envoyée.</pre>
+            </details>
+            <details class="xml-details" style="margin-top:0.7rem;">
+              <summary>Réponse XML brute reçue</summary>
+              <pre id="soap-xml-resp" class="code-box">Aucune réponse reçue.</pre>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PAGE WORKFLOW (ORCHESTRATOR) ==================== -->
+      <section id="view-workflow" class="view">
+        <div class="section-header">
+          <h2>Workflow d'Orchestration <span class="proto-badge proto-orch">Orchestrateur</span></h2>
+          <button id="btn-refresh-workflow" class="btn btn-secondary">Actualiser</button>
+        </div>
+
+        <!-- Simulation très visible avec choix du patient -->
+        <div class="card sim-hero-card">
+          <div class="sim-hero-row">
+            <div>
+              <h3 style="margin-bottom:0.25rem;">Déclencher une crise simulée</h3>
+              <p class="muted" style="margin:0;font-size:0.84rem;">
+                Envoie 3 constantes critiques via gRPC et rafraîchit automatiquement la frise et le journal toutes les 3 s pendant 30 s.
+              </p>
+            </div>
+            <div class="inline-control">
+              <label for="wf-patient-select" style="margin:0;">Patient :</label>
+              <select id="wf-patient-select">
+                <option value="1">1 — Ahmed Ben Salah (CNAM-0001)</option>
+                <option value="2">2 — Meriem Trabelsi (CNAM-0002)</option>
+                <option value="3">3 — Karim Gharbi (CNAM-0003)</option>
+                <option value="4">4 — Sana Jlassi (CNAM-0004)</option>
+                <option value="5">5 — Youssef Mansour (CNAM-0005)</option>
+              </select>
+              <button id="btn-wf-simulate" class="btn btn-danger">Simuler une crise</button>
+            </div>
+          </div>
+          <div id="wf-simulate-status" class="simulate-status muted" style="margin-bottom:0;"></div>
+        </div>
+
+        <!-- Frise horizontale en 4 étapes -->
+        <div class="card">
+          <h3 id="wf-timeline-title">Frise de la dernière exécution</h3>
+          <div id="wf-timeline" class="timeline-row">
+            <div class="timeline-step step-wait">
+              <span class="proto-badge proto-grpc">gRPC</span>
+              <strong>1. Alerte</strong>
+              <span class="muted">En attente</span>
+            </div>
+            <div class="timeline-arrow">→</div>
+            <div class="timeline-step step-wait">
+              <span class="proto-badge proto-soap">SOAP</span>
+              <strong>2. Dossier et droits</strong>
+              <span class="muted">En attente</span>
+            </div>
+            <div class="timeline-arrow">→</div>
+            <div class="timeline-step step-wait">
+              <span class="proto-badge proto-rest">REST</span>
+              <strong>3. RDV d'urgence</strong>
+              <span class="muted">En attente</span>
+            </div>
+            <div class="timeline-arrow">→</div>
+            <div class="timeline-step step-wait">
+              <span class="proto-badge proto-graphql">GraphQL</span>
+              <strong>4. Fiche consolidée</strong>
+              <span class="muted">En attente</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Journal détaillé -->
+        <div class="card">
+          <h3>Journal détaillé (<code>GET /api/orchestrator/workflow/log</code>)</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Intervention</th>
+                  <th>Patient</th>
+                  <th>Étape</th>
+                  <th>Statut</th>
+                  <th>Durée</th>
+                  <th>Détails</th>
+                  <th>Horodatage</th>
+                </tr>
+              </thead>
+              <tbody id="workflow-log-tbody">
+                <tr><td colspan="8" class="muted">Chargement...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PAGE CONTRATS ==================== -->
+      <section id="view-contrats" class="view">
+        <div class="section-header">
+          <h2>Contrats des Services</h2>
+          <div class="nav-tabs">
+            <button type="button" class="contract-tab-btn active" data-contract="soap">
+              <span class="proto-badge proto-soap">SOAP</span> WSDL / XSD
+            </button>
+            <button type="button" class="contract-tab-btn" data-contract="rest">
+              <span class="proto-badge proto-rest">REST</span> OpenAPI
+            </button>
+            <button type="button" class="contract-tab-btn" data-contract="graphql">
+              <span class="proto-badge proto-graphql">GraphQL</span> Schema
+            </button>
+            <button type="button" class="contract-tab-btn" data-contract="grpc">
+              <span class="proto-badge proto-grpc">gRPC</span> Proto
+            </button>
+          </div>
+        </div>
+
+        <!-- Onglet SOAP -->
+        <div id="contract-pane-soap" class="contract-pane active card">
+          <h3>Contrat SOAP : WSDL &amp; XSD <span class="proto-badge proto-soap">SOAP</span></h3>
+          <p><strong>Rôle :</strong> décrit formellement les opérations XML du service CNAM/dossier patient (approche <em>Contract-First</em>).<br/>
+             <strong>À repérer :</strong> <code>targetNamespace="http://smarthealthcare.tn/dossier"</code>, les 5 opérations (<code>verifierDroitsCNAM</code>, <code>emettreFeuilleDeSoins</code>, <code>consulterHistorique</code>, <code>comparerGaranties</code>, <code>getDossierPatient</code>) et l’enum <code>CodeActe</code> (<code>C, CS, K, B, U</code>).</p>
+
+          <div class="contract-header-row">
+            <strong>dossierPatient.wsdl</strong>
+            <button type="button" class="btn btn-secondary btn-sm btn-copy-contract" data-target="code-wsdl">Copier</button>
+          </div>
+          <pre id="code-wsdl" class="code-box code-scroll">Chargement...</pre>
+
+          <div class="contract-header-row" style="margin-top:1rem;">
+            <strong>dossier.xsd</strong>
+            <button type="button" class="btn btn-secondary btn-sm btn-copy-contract" data-target="code-xsd">Copier</button>
+          </div>
+          <pre id="code-xsd" class="code-box code-scroll">Chargement...</pre>
+        </div>
+
+        <!-- Onglet REST -->
+        <div id="contract-pane-rest" class="contract-pane card">
+          <h3>Contrat REST : OpenAPI 3 <span class="proto-badge proto-rest">REST</span></h3>
+          <p><strong>Rôle :</strong> documente les ressources HTTP du portail patient, leurs formats JSON/XML et codes de retour.<br/>
+             <strong>À repérer :</strong> les serveurs (<code>http://localhost:8082/api</code> et <code>http://localhost:8888/api/rest</code>), les chemins <code>/patients</code>, <code>/creneaux</code>, <code>/rendezvous/urgence</code> et les schémas <code>Patient</code>, <code>RendezVous</code>, <code>Ordonnance</code>.</p>
+          <div class="contract-header-row">
+            <strong>openapi.yaml</strong>
+            <button type="button" class="btn btn-secondary btn-sm btn-copy-contract" data-target="code-openapi">Copier</button>
+          </div>
+          <pre id="code-openapi" class="code-box code-scroll">Chargement...</pre>
+        </div>
+
+        <!-- Onglet GraphQL -->
+        <div id="contract-pane-graphql" class="contract-pane card">
+          <h3>Contrat GraphQL : schema.graphqls <span class="proto-badge proto-graphql">GraphQL</span></h3>
+          <p><strong>Rôle :</strong> définit le graphe de données du tableau de bord médical pour récupérer un dossier complet en une seule requête.<br/>
+             <strong>À repérer :</strong> le type <code>Patient</code> avec ses champs imbriqués (<code>constantesRecentes</code>, <code>alertes</code>, <code>traitementEnCours</code>, <code>historiqueSoins</code>), les filtres de <code>patients(...)</code> et la mutation <code>enregistrerIntervention(input)</code>.</p>
+          <div class="contract-header-row">
+            <strong>schema.graphqls</strong>
+            <button type="button" class="btn btn-secondary btn-sm btn-copy-contract" data-target="code-graphql">Copier</button>
+          </div>
+          <pre id="code-graphql" class="code-box code-scroll">Chargement...</pre>
+        </div>
+
+        <!-- Onglet gRPC -->
+        <div id="contract-pane-grpc" class="contract-pane card">
+          <h3>Contrat gRPC : telemetrie.proto <span class="proto-badge proto-grpc">gRPC</span></h3>
+          <p><strong>Rôle :</strong> contrat binaire Protobuf partagé entre le serveur gRPC, le simulateur de capteurs et l’orchestrateur.<br/>
+             <strong>À repérer :</strong> les modes de streaming (<code>EnvoyerConstantes(stream Constante)</code> en client streaming, <code>SuivreAlertes(Abonnement) returns (stream Alerte)</code> en server streaming) et les messages typés.</p>
+          <div class="contract-header-row">
+            <strong>telemetrie.proto</strong>
+            <button type="button" class="btn btn-secondary btn-sm btn-copy-contract" data-target="code-proto">Copier</button>
+          </div>
+          <pre id="code-proto" class="code-box code-scroll">Chargement...</pre>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== PANNEAU ALERTES EN DIRECT ==================== -->
+    <aside class="alerts-panel" aria-label="Alertes en direct">
+      <div class="alerts-panel-header">
+        <div>
+          <h3>Alertes en direct <span class="proto-badge proto-grpc">gRPC</span></h3>
+          <span class="poll-indicator">via l'orchestrateur · actualisation 3 s</span>
+        </div>
+      </div>
+
+      <button id="btn-simulate-crise" class="btn btn-danger full-width">
+        Simuler une crise cardiaque
+      </button>
+      <div id="simulate-status" class="simulate-status muted"></div>
+
+      <div id="live-alerts-list" class="live-alerts-list">
+        <p class="muted">En attente d'interventions...</p>
+      </div>
+    </aside>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/accueil.js"></script>
+  <script src="js/alerts.js"></script>
+  <script src="js/medecin.js"></script>
+  <script src="js/patient.js"></script>
+  <script src="js/assurance.js"></script>
+  <script src="js/workflow.js"></script>
+  <script src="js/contrats.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

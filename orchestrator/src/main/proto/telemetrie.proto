@@ -1,0 +1,49 @@
+syntax = "proto3";
+
+package telemetrie;
+
+option java_multiple_files = true;
+option java_package = "com.example.telemetrie.grpc";
+option java_outer_classname = "TelemetrieProto";
+
+service TelemetrieService {
+  // Réception de constantes en flux client et détection des seuils critiques
+  rpc EnvoyerConstantes (stream Constante) returns (Resume);
+  // Abonnement temps réel au flux d'alertes (server streaming)
+  rpc SuivreAlertes (Abonnement) returns (stream Alerte);
+  // Consultation de la dernière constante connue d'un patient
+  rpc DerniereConstante (PatientRequest) returns (Constante);
+}
+
+message Constante {
+  int64 patientId = 1;
+  int32 frequenceCardiaque = 2;
+  int32 spo2 = 3;
+  double temperature = 4;
+  bool chute = 5;
+  string horodatage = 6;
+}
+
+message Resume {
+  int32 totalRecues = 1;
+  int32 alertesDetectees = 2;
+  string message = 3;
+}
+
+message Abonnement {
+  string clientId = 1;
+  int64 patientId = 2; // 0 = tous les patients
+}
+
+message PatientRequest {
+  int64 patientId = 1;
+}
+
+message Alerte {
+  string id = 1;
+  int64 patientId = 2;
+  string type = 3;      // TACHYCARDIE | BRADYCARDIE | DETRESSE_RESPIRATOIRE | FIEVRE | CHUTE
+  string niveau = 4;    // CRITIQUE
+  string message = 5;
+  string horodatage = 6;
+}

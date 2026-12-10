@@ -1,0 +1,100 @@
+services:
+  soap-service:
+    build: ./soap-service
+    container_name: soap-service
+    ports:
+      - "8081:8081"
+    networks:
+      - smart-healthcare-net
+
+  rest-service:
+    build: ./rest-service
+    container_name: rest-service
+    ports:
+      - "8082:8082"
+    environment:
+      - SOAP_URL=http://soap-service:8081/ws
+    networks:
+      - smart-healthcare-net
+
+  graphql-service:
+    build: ./graphql-service
+    container_name: graphql-service
+    ports:
+      - "8083:8083"
+    networks:
+      - smart-healthcare-net
+
+  grpc-service:
+    build: ./grpc-service
+    container_name: grpc-service
+    ports:
+      - "9090:9090"
+    environment:
+      - GRPC_PORT=9090
+    networks:
+      - smart-healthcare-net
+
+  orchestrator:
+    build: ./orchestrator
+    container_name: orchestrator
+    ports:
+      - "8085:8085"
+    environment:
+      - SOAP_URL=http://soap-service:8081/ws
+      - REST_URL=http://rest-service:8082
+      - GRAPHQL_URL=http://graphql-service:8083/graphql
+      - GRPC_HOST=grpc-service
+      - GRPC_PORT=9090
+    depends_on:
+      - soap-service
+      - rest-service
+      - graphql-service
+      - grpc-service
+    restart: on-failure
+    networks:
+      - smart-healthcare-net
+
+  api-gateway:
+    build: ./api-gateway
+    container_name: api-gateway
+    ports:
+      - "8888:8080"
+    environment:
+      - REST_URL=http://rest-service:8082
+      - SOAP_URL_BASE=http://soap-service:8081
+      - GRAPHQL_URL_BASE=http://graphql-service:8083
+      - ORCHESTRATOR_URL=http://orchestrator:8085
+    depends_on:
+      - rest-service
+      - soap-service
+      - graphql-service
+      - orchestrator
+    networks:
+      - smart-healthcare-net
+
+  sensor-simulator:
+    build: ./sensor-simulator
+    container_name: sensor-simulator
+    environment:
+      - GRPC_HOST=grpc-service
+      - GRPC_PORT=9090
+    depends_on:
+      - grpc-service
+    restart: on-failure
+    networks:
+      - smart-healthcare-net
+
+  web-client:
+    build: ./web-client
+    container_name: web-client
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api-gateway
+    networks:
+      - smart-healthcare-net
+
+networks:
+  smart-healthcare-net:
+    driver: bridge

@@ -1,0 +1,110 @@
+type Patient {
+  id: ID!
+  identifiantCnam: String!
+  nom: String!
+  prenom: String!
+  dateNaissance: String
+  telephone: String
+  email: String
+  adresse: String
+  serviceHospitalier: String!
+  pathologie: String!
+  niveauRisque: NiveauRisque!
+  constantesRecentes: [ConstanteVitale]
+  alertes: [Alerte]
+  traitementEnCours: Traitement
+  historiqueSoins: [ActeSoin]
+}
+
+enum NiveauRisque {
+  FAIBLE
+  MOYEN
+  ELEVE
+}
+
+type ConstanteVitale {
+  id: ID!
+  patientId: ID!
+  frequenceCardiaque: Int!
+  spo2: Int!
+  temperature: Float!
+  chute: Boolean!
+  horodatage: String!
+}
+
+type Alerte {
+  id: ID!
+  patientId: ID!
+  type: TypeAlerte!
+  niveau: NiveauAlerte!
+  message: String!
+  horodatage: String!
+}
+
+enum TypeAlerte {
+  TACHYCARDIE
+  BRADYCARDIE
+  DETRESSE_RESPIRATOIRE
+  FIEVRE
+  CHUTE
+}
+
+enum NiveauAlerte {
+  CRITIQUE
+}
+
+type Traitement {
+  id: ID!
+  description: String!
+  medecin: String
+  dateDebut: String
+  medicaments: [String]
+}
+
+type ActeSoin {
+  id: ID!
+  codeActe: String!
+  libelle: String
+  date: String!
+  medecin: String
+}
+
+type FicheIntervention {
+  id: ID!
+  patient: Patient!
+  typeAlerte: TypeAlerte
+  messageAlerte: String
+  couvertureCnam: String
+  droitsOuverts: Boolean
+  tauxRemboursement: Int
+  rdvUrgenceId: ID
+  dateRdv: String
+  statut: String
+  resume: String
+  horodatage: String!
+}
+
+input FicheInterventionInput {
+  patientId: ID!
+  typeAlerte: TypeAlerte
+  messageAlerte: String
+  couvertureCnam: String
+  droitsOuverts: Boolean
+  tauxRemboursement: Int
+  rdvUrgenceId: ID
+  dateRdv: String
+  statut: String
+  resume: String
+}
+
+type Query {
+  patient(id: ID!): Patient
+  patients(serviceHospitalier: String, pathologie: String, niveauRisque: NiveauRisque): [Patient]
+  alertesRecentes(patientId: ID, limit: Int): [Alerte]
+  ficheIntervention(id: ID!): FicheIntervention
+  fichesInterventions: [FicheIntervention]
+}
+
+type Mutation {
+  enregistrerIntervention(input: FicheInterventionInput!): FicheIntervention
+}

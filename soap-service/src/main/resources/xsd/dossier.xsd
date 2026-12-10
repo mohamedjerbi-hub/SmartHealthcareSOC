@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           targetNamespace="http://smarthealthcare.tn/dossier"
+           xmlns:tns="http://smarthealthcare.tn/dossier"
+           elementFormDefault="qualified">
+
+    <!-- Types communs -->
+    <xs:simpleType name="CodeActe">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="C"/>
+            <xs:enumeration value="CS"/>
+            <xs:enumeration value="K"/>
+            <xs:enumeration value="B"/>
+            <xs:enumeration value="U"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:complexType name="PatientInfo">
+        <xs:sequence>
+            <xs:element name="patientId" type="xs:long"/>
+            <xs:element name="identifiantCnam" type="xs:string"/>
+            <xs:element name="nom" type="xs:string"/>
+            <xs:element name="prenom" type="xs:string"/>
+            <xs:element name="serviceHospitalier" type="xs:string"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <!-- 1. verifierDroitsCNAM -->
+    <xs:element name="verifierDroitsCNAMRequest">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="identifiantCnam" type="xs:string"/>
+                <xs:element name="codeActe" type="tns:CodeActe"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+    <xs:element name="verifierDroitsCNAMResponse">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="droitsOuverts" type="xs:boolean"/>
+                <xs:element name="tauxRemboursement" type="xs:int"/>
+                <xs:element name="message" type="xs:string"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <!-- 2. emettreFeuilleDeSoins -->
+    <xs:element name="emettreFeuilleDeSoinsRequest">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="patientId" type="xs:long"/>
+                <xs:element name="codeActe" type="tns:CodeActe"/>
+                <xs:element name="medecin" type="xs:string"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+    <xs:element name="emettreFeuilleDeSoinsResponse">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="numeroFeuille" type="xs:string"/>
+                <xs:element name="montantTotal" type="xs:double"/>
+                <xs:element name="partAssurance" type="xs:double"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <!-- 3. consulterHistorique -->
+    <xs:element name="consulterHistoriqueRequest">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="patientId" type="xs:long"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+    <xs:complexType name="Acte">
+        <xs:sequence>
+            <xs:element name="codeActe" type="tns:CodeActe"/>
+            <xs:element name="date" type="xs:date"/>
+        </xs:sequence>
+    </xs:complexType>
+    <xs:element name="consulterHistoriqueResponse">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="actes" type="tns:Acte" minOccurs="0" maxOccurs="unbounded"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <!-- 4. comparerGaranties -->
+    <xs:element name="comparerGarantiesRequest">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="patientId" type="xs:long"/>
+                <xs:element name="codeActe1" type="tns:CodeActe"/>
+                <xs:element name="codeActe2" type="tns:CodeActe"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+    <xs:element name="comparerGarantiesResponse">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="taux1" type="xs:int"/>
+                <xs:element name="taux2" type="xs:int"/>
+                <xs:element name="difference" type="xs:int"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <!-- 5. getDossierPatient -->
+    <xs:element name="getDossierPatientRequest">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="patientId" type="xs:long"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+    <xs:element name="getDossierPatientResponse">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="patient" type="tns:PatientInfo"/>
+                <xs:element name="couverture" type="xs:string"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+</xs:schema>
+

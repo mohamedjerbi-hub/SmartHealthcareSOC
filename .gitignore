@@ -1,0 +1,25 @@
+# Build Maven / Java
+**/target/
+*.class
+*.ctxt
+hs_err_pid*
+
+# IDE & éditeurs
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+
+# Logs & fichiers temporaires
+tmp-logs/
+*.log
+
+# Fichiers locaux non destinés au dépôt GitHub
+CONTEXTE.md
+docs/SOUTENANCE.md
+
+# OS
+.DS_Store
+Thumbs.db

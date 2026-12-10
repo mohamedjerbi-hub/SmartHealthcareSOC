@@ -1,0 +1,367 @@
+openapi: 3.0.3
+info:
+  title: Smart Healthcare - REST Service (Portail Patient)
+  version: 1.0.0
+  description: >
+    API REST du portail patient (Spring Boot 3.5.6, port 8082).
+    Supporte JSON et XML. Exposée via l'API Gateway sous /api/rest/**.
+servers:
+  - url: http://localhost:8082/api
+    description: Service REST direct (les routes du service sont exposées sous /api/...)
+  - url: http://localhost:8888/api/rest
+    description: Via API Gateway (la gateway applique StripPrefix=2 + PrefixPath=/api vers les routes /api/... du service)
+
+paths:
+  /patients:
+    get:
+      summary: Lister tous les patients
+      tags: [Patients]
+      responses:
+        '200':
+          description: Liste des patients
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Patient'
+            application/xml:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Patient'
+
+  /patients/{id}:
+    get:
+      summary: Récupérer un patient par son ID
+      tags: [Patients]
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '200':
+          description: Patient trouvé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Patient'
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/Patient'
+        '404':
+          description: Patient non trouvé
+    put:
+      summary: Mettre à jour le profil d'un patient
+      tags: [Patients]
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Patient'
+      responses:
+        '200':
+          description: Patient mis à jour
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Patient'
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/Patient'
+        '404':
+          description: Patient non trouvé
+
+  /creneaux:
+    get:
+      summary: Lister les créneaux libres de 30 minutes (09h00 - 17h00)
+      tags: [Créneaux]
+      parameters:
+        - name: date
+          in: query
+          required: true
+          description: Date au format YYYY-MM-DD
+          schema:
+            type: string
+            format: date
+            example: "2026-12-04"
+        - name: medecin
+          in: query
+          required: false
+          description: Filtre optionnel par nom de médecin
+          schema:
+            type: string
+            example: "Dr. Smith"
+      responses:
+        '200':
+          description: Liste des créneaux libres (ISO LocalDateTime)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: string
+                  format: date-time
+
+  /rendezvous:
+    get:
+      summary: Lister tous les rendez-vous
+      tags: [RendezVous]
+      responses:
+        '200':
+          description: Liste des rendez-vous
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RendezVous'
+            application/xml:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RendezVous'
+    post:
+      summary: Créer un rendez-vous
+      tags: [RendezVous]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RendezVous'
+      responses:
+        '200':
+          description: Rendez-vous créé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RendezVous'
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/RendezVous'
+        '400':
+          description: Patient requis
+        '404':
+          description: Patient non trouvé
+
+  /rendezvous/{id}:
+    get:
+      summary: Consulter un rendez-vous par ID
+      tags: [RendezVous]
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '200':
+          description: Rendez-vous trouvé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RendezVous'
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/RendezVous'
+        '404':
+          description: Rendez-vous non trouvé
+    put:
+      summary: Modifier un rendez-vous
+      tags: [RendezVous]
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RendezVous'
+      responses:
+        '200':
+          description: Rendez-vous mis à jour
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RendezVous'
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/RendezVous'
+        '404':
+          description: Rendez-vous ou patient non trouvé
+    delete:
+      summary: Supprimer un rendez-vous
+      tags: [RendezVous]
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '204':
+          description: Rendez-vous supprimé
+        '404':
+          description: Rendez-vous non trouvé
+
+  /patients/{id}/rendezvous:
+    get:
+      summary: Lister les rendez-vous d'un patient
+      tags: [RendezVous]
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '200':
+          description: Liste des rendez-vous du patient
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RendezVous'
+            application/xml:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RendezVous'
+        '404':
+          description: Patient non trouvé
+
+  /rendezvous/urgence:
+    post:
+      summary: Planifier un rendez-vous d'urgence au prochain créneau libre
+      tags: [RendezVous]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [patientId, motif]
+              properties:
+                patientId:
+                  type: string
+                  example: "1"
+                motif:
+                  type: string
+                  example: "Urgence TACHYCARDIE : FC=162 bpm"
+      responses:
+        '200':
+          description: Rendez-vous d'urgence créé (statut URGENCE)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RendezVous'
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/RendezVous'
+        '404':
+          description: Patient non trouvé
+
+  /patients/{id}/ordonnances:
+    get:
+      summary: Lister les ordonnances d'un patient
+      tags: [Ordonnances]
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '200':
+          description: Liste des ordonnances
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Ordonnance'
+            application/xml:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Ordonnance'
+        '404':
+          description: Patient non trouvé
+
+components:
+  parameters:
+    IdParam:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+
+  schemas:
+    NiveauRisque:
+      type: string
+      enum: [FAIBLE, MOYEN, ELEVE]
+
+    Statut:
+      type: string
+      enum: [PLANIFIE, ANNULE, URGENCE, TERMINE]
+
+    Patient:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        identifiantCnam:
+          type: string
+          example: CNAM-0001
+        nom:
+          type: string
+          example: Ben Salah
+        prenom:
+          type: string
+          example: Ahmed
+        dateNaissance:
+          type: string
+          format: date
+          example: "1980-05-12"
+        telephone:
+          type: string
+        email:
+          type: string
+        adresse:
+          type: string
+        serviceHospitalier:
+          type: string
+          example: Cardiologie
+        pathologie:
+          type: string
+          example: Cardiopathie
+        niveauRisque:
+          $ref: '#/components/schemas/NiveauRisque'
+
+    RendezVous:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        patient:
+          $ref: '#/components/schemas/Patient'
+        medecin:
+          type: string
+          example: Dr. Smith
+        dateHeure:
+          type: string
+          format: date-time
+          example: "2026-12-04T10:00:00"
+        motif:
+          type: string
+        statut:
+          $ref: '#/components/schemas/Statut'
+
+    Ordonnance:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        patient:
+          $ref: '#/components/schemas/Patient'
+        medecin:
+          type: string
+        date:
+          type: string
+          format: date
+        medicaments:
+          type: array
+          items:
+            type: string
