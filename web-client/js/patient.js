@@ -42,6 +42,7 @@ function initPatientSpace() {
   btnCancelRdv.addEventListener("click", () => formRdv.classList.add("hidden"));
   formRdv.addEventListener("submit", saveRdv);
 
+  initRestFormatPreview();
   loadRestPatients();
 }
 
@@ -131,6 +132,72 @@ async function loadCreneauxLibres() {
       .join("");
   } catch (err) {
     container.innerHTML = `<span class="muted">Erreur : ${escapeHtml(err.message)}</span>`;
+  }
+}
+
+function formatXml(xml) {
+  const reg = /(>)(<)(\/*)/g;
+  const formatted = xml.replace(reg, "$1\n$2$3");
+  let indent = 0;
+  return formatted
+    .split("\n")
+    .map((line) => {
+      if (line.match(/^<\/\w/)) indent = Math.max(0, indent - 1);
+      const pad = "  ".repeat(indent);
+      if (line.match(/^<\w[^>]*[^/]>.*$/) && !line.includes("</")) indent++;
+      return pad + line;
+    })
+    .join("\n");
+}
+
+function initRestFormatPreview() {
+  const btnJson = document.getElementById("btn-rest-json");
+  const btnXml = document.getElementById("btn-rest-xml");
+  if (btnJson) btnJson.addEventListener("click", () => loadRestFormatPreview("json"));
+  if (btnXml) btnXml.addEventListener("click", () => loadRestFormatPreview("xml"));
+}
+
+async function loadRestFormatPreview(format) {
+  const resourceEl = document.getElementById("rest-preview-resource");
+  const metaEl = document.getElementById("rest-preview-meta");
+  const outEl = document.getElementById("rest-preview-output");
+  const btnJson = document.getElementById("btn-rest-json");
+  const btnXml = document.getElementById("btn-rest-xml");
+
+  const patientId = activePatient ? activePatient.id : 1;
+  const resource = resourceEl ? resourceEl.value : "profil";
+  const path =
+    resource === "rendezvous"
+      ? `/api/rest/patients/${patientId}/rendezvous`
+      : resource === "ordonnances"
+        ? `/api/rest/patients/${patientId}/ordonnances`
+        : `/api/rest/patients/${patientId}`;
+
+  const accept = format === "xml" ? "application/xml" : "application/json";
+  if (btnJson) btnJson.className = `btn btn-sm ${format === "json" ? "btn-primary" : "btn-secondary"}`;
+  if (btnXml) btnXml.className = `btn btn-sm ${format === "xml" ? "btn-primary" : "btn-secondary"}`;
+
+  metaEl.textContent = `Appel GET ${path} avec Accept: ${accept}...`;
+  outEl.textContent = "Chargement...";
+
+  try {
+    const resp = await fetch(`${API_BASE}${path}`, { headers: { Accept: accept } });
+    const raw = await resp.text();
+    const contentType = resp.headers.get("Content-Type") || accept;
+    metaEl.innerHTML = `<strong>GET ${escapeHtml(path)}</strong> — HTTP ${resp.status} · <code>Content-Type: ${escapeHtml(contentType)}</code> · ${new Blob([raw]).size} octets`;
+
+    if (format === "json") {
+      try {
+        outEl.textContent = JSON.stringify(JSON.parse(raw), null, 2);
+      } catch {
+        outEl.textContent = raw;
+      }
+    } else {
+      outEl.textContent = formatXml(raw);
+    }
+  } catch (err) {
+    metaEl.textContent = `Erreur lors de l'appel ${path}`;
+    outEl.textContent = err.message;
   }
 }
 
@@ -257,5 +324,71 @@ async function loadPatientOrdonnances() {
       .join("");
   } catch (err) {
     container.innerHTML = `<span class="muted">Erreur : ${escapeHtml(err.message)}</span>`;
+  }
+}
+
+function formatXml(xml) {
+  const reg = /(>)(<)(\/*)/g;
+  const formatted = xml.replace(reg, "$1\n$2$3");
+  let indent = 0;
+  return formatted
+    .split("\n")
+    .map((line) => {
+      if (line.match(/^<\/\w/)) indent = Math.max(0, indent - 1);
+      const pad = "  ".repeat(indent);
+      if (line.match(/^<\w[^>]*[^/]>.*$/) && !line.includes("</")) indent++;
+      return pad + line;
+    })
+    .join("\n");
+}
+
+function initRestFormatPreview() {
+  const btnJson = document.getElementById("btn-rest-json");
+  const btnXml = document.getElementById("btn-rest-xml");
+  if (btnJson) btnJson.addEventListener("click", () => loadRestFormatPreview("json"));
+  if (btnXml) btnXml.addEventListener("click", () => loadRestFormatPreview("xml"));
+}
+
+async function loadRestFormatPreview(format) {
+  const resourceEl = document.getElementById("rest-preview-resource");
+  const metaEl = document.getElementById("rest-preview-meta");
+  const outEl = document.getElementById("rest-preview-output");
+  const btnJson = document.getElementById("btn-rest-json");
+  const btnXml = document.getElementById("btn-rest-xml");
+
+  const patientId = activePatient ? activePatient.id : 1;
+  const resource = resourceEl ? resourceEl.value : "profil";
+  const path =
+    resource === "rendezvous"
+      ? `/api/rest/patients/${patientId}/rendezvous`
+      : resource === "ordonnances"
+        ? `/api/rest/patients/${patientId}/ordonnances`
+        : `/api/rest/patients/${patientId}`;
+
+  const accept = format === "xml" ? "application/xml" : "application/json";
+  if (btnJson) btnJson.className = `btn btn-sm ${format === "json" ? "btn-primary" : "btn-secondary"}`;
+  if (btnXml) btnXml.className = `btn btn-sm ${format === "xml" ? "btn-primary" : "btn-secondary"}`;
+
+  metaEl.textContent = `Appel GET ${path} avec Accept: ${accept}...`;
+  outEl.textContent = "Chargement...";
+
+  try {
+    const resp = await fetch(`${API_BASE}${path}`, { headers: { Accept: accept } });
+    const raw = await resp.text();
+    const contentType = resp.headers.get("Content-Type") || accept;
+    metaEl.innerHTML = `<strong>GET ${escapeHtml(path)}</strong> — HTTP ${resp.status} · <code>Content-Type: ${escapeHtml(contentType)}</code> · ${new Blob([raw]).size} octets`;
+
+    if (format === "json") {
+      try {
+        outEl.textContent = JSON.stringify(JSON.parse(raw), null, 2);
+      } catch {
+        outEl.textContent = raw;
+      }
+    } else {
+      outEl.textContent = formatXml(raw);
+    }
+  } catch (err) {
+    metaEl.textContent = `Erreur lors de l'appel ${path}`;
+    outEl.textContent = err.message;
   }
 }

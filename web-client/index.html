@@ -359,6 +359,26 @@
             </table>
           </div>
         </div>
+
+        <!-- Aperçu JSON / XML (négociation de contenu REST) -->
+        <div class="card">
+          <div class="section-header">
+            <h3>Aperçu API REST : JSON / XML <span class="proto-badge proto-rest">REST</span></h3>
+            <div class="inline-control">
+              <select id="rest-preview-resource">
+                <option value="profil">Profil patient (/patients/{id})</option>
+                <option value="rendezvous">Rendez-vous (/patients/{id}/rendezvous)</option>
+                <option value="ordonnances">Ordonnances (/patients/{id}/ordonnances)</option>
+              </select>
+              <button type="button" id="btn-rest-json" class="btn btn-primary btn-sm">JSON</button>
+              <button type="button" id="btn-rest-xml" class="btn btn-secondary btn-sm">XML</button>
+            </div>
+          </div>
+          <div id="rest-preview-meta" class="muted" style="font-size:0.82rem;margin-bottom:0.5rem;">
+            Cliquez sur <strong>JSON</strong> ou <strong>XML</strong> pour interroger l'API REST avec l'en-tête <code>Accept</code> correspondant.
+          </div>
+          <pre id="rest-preview-output" class="code-box code-scroll">Aucune requête envoyée.</pre>
+        </div>
       </section>
 
       <!-- ==================== ESPACE ASSURANCE (SOAP) ==================== -->
