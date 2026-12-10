@@ -35,13 +35,13 @@ public class RestServiceController {
     }
 
     @GetMapping(value = "/patients/{id}", produces = {MediaType.APPLICATION_JSON_VALUE, MediaType.APPLICATION_XML_VALUE})
-    public Patient getPatient(@PathVariable Long id) {
+    public Patient getPatient(@PathVariable("id") Long id) {
         return patientRepo.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Patient non trouvé"));
     }
 
     @PutMapping(value = "/patients/{id}", consumes = MediaType.APPLICATION_JSON_VALUE, produces = {MediaType.APPLICATION_JSON_VALUE, MediaType.APPLICATION_XML_VALUE})
-    public Patient updatePatient(@PathVariable Long id, @RequestBody Patient updated) {
+    public Patient updatePatient(@PathVariable("id") Long id, @RequestBody Patient updated) {
         Patient patient = patientRepo.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Patient non trouvé"));
         // mise à jour simple des champs (sauf id)
@@ -60,8 +60,8 @@ public class RestServiceController {
 
     // ---------- Créneaux ----------
     @GetMapping(value = "/creneaux", produces = MediaType.APPLICATION_JSON_VALUE)
-    public List<LocalDateTime> getFreeSlots(@RequestParam(required = false) String medecin,
-                                            @RequestParam String date) {
+    public List<LocalDateTime> getFreeSlots(@RequestParam(value = "medecin", required = false) String medecin,
+                                            @RequestParam("date") String date) {
         LocalDate localDate = LocalDate.parse(date);
         LocalDateTime startOfDay = localDate.atTime(9, 0);
         LocalDateTime endOfDay = localDate.atTime(17, 0);
@@ -91,7 +91,7 @@ public class RestServiceController {
     }
 
     @GetMapping(value = "/rendezvous/{id}", produces = {MediaType.APPLICATION_JSON_VALUE, MediaType.APPLICATION_XML_VALUE})
-    public RendezVous getRdv(@PathVariable Long id) {
+    public RendezVous getRdv(@PathVariable("id") Long id) {
         return rdvRepo.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Rendez‑vous non trouvé"));
     }
@@ -109,7 +109,7 @@ public class RestServiceController {
     }
 
     @PutMapping(value = "/rendezvous/{id}", consumes = MediaType.APPLICATION_JSON_VALUE, produces = {MediaType.APPLICATION_JSON_VALUE, MediaType.APPLICATION_XML_VALUE})
-    public RendezVous updateRdv(@PathVariable Long id, @RequestBody RendezVous updated) {
+    public RendezVous updateRdv(@PathVariable("id") Long id, @RequestBody RendezVous updated) {
         RendezVous rdv = rdvRepo.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Rendez‑vous non trouvé"));
         rdv.setMedecin(updated.getMedecin());
@@ -126,7 +126,7 @@ public class RestServiceController {
     }
 
     @DeleteMapping(value = "/rendezvous/{id}")
-    public ResponseEntity<Void> deleteRdv(@PathVariable Long id) {
+    public ResponseEntity<Void> deleteRdv(@PathVariable("id") Long id) {
         if (!rdvRepo.existsById(id)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Rendez‑vous non trouvé");
         }
@@ -135,7 +135,7 @@ public class RestServiceController {
     }
 
     @GetMapping(value = "/patients/{id}/rendezvous", produces = {MediaType.APPLICATION_JSON_VALUE, MediaType.APPLICATION_XML_VALUE})
-    public List<RendezVous> getRdvByPatient(@PathVariable Long id) {
+    public List<RendezVous> getRdvByPatient(@PathVariable("id") Long id) {
         Patient patient = patientRepo.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Patient non trouvé"));
         return rdvRepo.findAll().stream()
@@ -177,7 +177,7 @@ public class RestServiceController {
 
     // ---------- Ordonnances ----------
     @GetMapping(value = "/patients/{id}/ordonnances", produces = {MediaType.APPLICATION_JSON_VALUE, MediaType.APPLICATION_XML_VALUE})
-    public List<Ordonnance> getOrdonnancesByPatient(@PathVariable Long id) {
+    public List<Ordonnance> getOrdonnancesByPatient(@PathVariable("id") Long id) {
         Patient patient = patientRepo.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Patient non trouvé"));
         return ordonnanceRepo.findByPatientId(patient.getId());
