@@ -14,6 +14,9 @@ function openTab(viewName) {
   if (viewName === "patient") {
     loadPatientRdv();
     loadPatientOrdonnances();
+    if (typeof loadRestFormatPreview === "function") {
+      loadRestFormatPreview(typeof restPreviewFormat !== "undefined" ? restPreviewFormat : "json");
+    }
   }
   if (viewName === "workflow") loadWorkflowLogs();
   if (viewName === "contrats" && typeof initContratsSpace === "function") {
