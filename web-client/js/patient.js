@@ -150,14 +150,20 @@ function formatXml(xml) {
     .join("\n");
 }
 
+let restPreviewFormat = "json";
+
 function initRestFormatPreview() {
   const btnJson = document.getElementById("btn-rest-json");
   const btnXml = document.getElementById("btn-rest-xml");
+  const resSelect = document.getElementById("rest-preview-resource");
   if (btnJson) btnJson.addEventListener("click", () => loadRestFormatPreview("json"));
   if (btnXml) btnXml.addEventListener("click", () => loadRestFormatPreview("xml"));
+  if (resSelect) resSelect.addEventListener("change", () => loadRestFormatPreview(restPreviewFormat));
+  loadRestFormatPreview("json");
 }
 
 async function loadRestFormatPreview(format) {
+  restPreviewFormat = format === "xml" ? "xml" : "json";
   const resourceEl = document.getElementById("rest-preview-resource");
   const metaEl = document.getElementById("rest-preview-meta");
   const outEl = document.getElementById("rest-preview-output");
@@ -342,14 +348,20 @@ function formatXml(xml) {
     .join("\n");
 }
 
+let restPreviewFormat = "json";
+
 function initRestFormatPreview() {
   const btnJson = document.getElementById("btn-rest-json");
   const btnXml = document.getElementById("btn-rest-xml");
+  const resSelect = document.getElementById("rest-preview-resource");
   if (btnJson) btnJson.addEventListener("click", () => loadRestFormatPreview("json"));
   if (btnXml) btnXml.addEventListener("click", () => loadRestFormatPreview("xml"));
+  if (resSelect) resSelect.addEventListener("change", () => loadRestFormatPreview(restPreviewFormat));
+  loadRestFormatPreview("json");
 }
 
 async function loadRestFormatPreview(format) {
+  restPreviewFormat = format === "xml" ? "xml" : "json";
   const resourceEl = document.getElementById("rest-preview-resource");
   const metaEl = document.getElementById("rest-preview-meta");
   const outEl = document.getElementById("rest-preview-output");
